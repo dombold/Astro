@@ -33,6 +33,8 @@ model Shoot {
   title       String
   /// The night it was taken. Date only.
   takenOn     DateTime? @db.Date
+  /// Which session on the telescope this was imported from (lib/seestarSessions.ts). Lets a later import add to it.
+  seestarKey  String?   @unique
   equipment   String?
   notes       String?
   createdById String

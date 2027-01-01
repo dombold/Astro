@@ -33,9 +33,16 @@ export default async function ShootsPage() {
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-4xl">Shoots</h1>
-        <Link href="/shoots/new" className="btn btn-primary">
-          New shoot
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          {process.env.SEESTAR_REMOTE && (
+            <Link href="/shoots/import" className="btn">
+              Import from Seestar
+            </Link>
+          )}
+          <Link href="/shoots/new" className="btn btn-primary">
+            New shoot
+          </Link>
+        </div>
       </div>
       {shoots.length === 0 ? (
         <p className="mt-8 max-w-prose text-dim">

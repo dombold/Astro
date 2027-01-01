@@ -140,8 +140,9 @@ export default async function SeestarPage() {
             <dd className="text-dim">ZWO&rsquo;s servers can be busy. Wait a few minutes and try again.</dd>
           </div>
           <div>
-            <dt className="font-medium">You can&rsquo;t save the raw files</dt>
-            <dd className="text-dim">Ask the owner to add them to Raw Files on this site, then download them from there.</dd>
+            <dt className="font-medium">You want the raw files</dt>
+            <dd className="text-dim">While the telescope is still switched on, go to Shoots on this site and choose Import from Seestar. Then download them from the
+              new shoot.</dd>
           </div>
         </dl>
       </section>

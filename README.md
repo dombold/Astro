@@ -33,6 +33,10 @@ npm run import -- "User name" /path/to/folder
 
 Images in `Final Images/` go to the gallery. Files in any other folder are raw files for the object it's named after, such as `M8 - Lagoon Nebula/`. Running it again skips what's already there.
 
+## Import from a Seestar
+
+Shoots has an **Import from Seestar** page if `SEESTAR_REMOTE` and `RCLONE_PATH` are set in `.env` (see `.env.example`). It reads the telescope's shared folder over the local network with [rclone](https://rclone.org/), and makes one shoot per session. It never writes to the telescope. Importing a session again adds only the files that are missing.
+
 ## What stays out of git
 
 Photos live in `STORAGE_DIR`, never in the repository. `.gitignore` also blocks image, raw and FITS file types anywhere in the tree, along with `.env` and database dumps. Users and passwords exist only in the database.
