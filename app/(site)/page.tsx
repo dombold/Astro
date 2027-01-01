@@ -1,74 +1,64 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { formatDate, plural } from "@/lib/format";
+import FinishedShot from "@/components/FinishedShot";
+import ObjectHeading from "@/components/ObjectHeading";
+import Uploader from "@/components/Uploader";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
+import { compareObjects, fullName } from "@/lib/skyObjects";
 
-export default async function HomePage() {
-  await requireSession();
-  const [shoots, counts] = await Promise.all([
-    prisma.shoot.findMany({
-      orderBy: [{ takenOn: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }],
-      select: {
-        id: true,
-        title: true,
-        takenOn: true,
-        createdBy: { select: { name: true } },
-        photos: {
-          where: { kind: "FINISHED", completedAt: { not: null }, previewWidth: { not: null } },
-          orderBy: { completedAt: "desc" },
-          take: 1,
-          select: { id: true },
-        },
+export const metadata: Metadata = { title: "Gallery" };
+
+export default async function GalleryPage() {
+  const session = await requireSession();
+  const done = { completedAt: { not: null } };
+  const objects = await prisma.skyObject.findMany({
+    where: { photos: { some: { kind: "FINISHED", ...done } } },
+    select: {
+      id: true,
+      key: true,
+      name: true,
+      photos: {
+        where: { kind: "FINISHED", ...done },
+        orderBy: [{ takenOn: { sort: "desc", nulls: "last" } }, { originalName: "asc" }],
+        include: { uploadedBy: { select: { name: true } } },
       },
-    }),
-    prisma.photo.groupBy({ by: ["shootId", "kind"], where: { completedAt: { not: null } }, _count: true }),
-  ]);
-  const count = (shootId: string, kind: "FINISHED" | "RAW") =>
-    counts.find((c) => c.shootId === shootId && c.kind === kind)?._count ?? 0;
+      _count: { select: { photos: { where: { kind: "RAW", ...done } } } },
+    },
+  });
+  objects.sort(compareObjects);
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-4xl">Shoots</h1>
-        <Link href="/shoots/new" className="btn btn-primary">
-          New shoot
-        </Link>
-      </div>
-      {shoots.length === 0 ? (
-        <p className="mt-8 max-w-prose text-dim">
-          Nothing here yet. Create a shoot for a target or a night out, then add your finished shots and raw files to it.
-        </p>
-      ) : (
-        <ul className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-          {shoots.map((s, i) => (
-            <li key={s.id}>
-              <Link href={`/shoots/${s.id}`} className="block rounded-sm active:opacity-80">
-                <div className="cover-frame aspect-[3/2] overflow-hidden rounded-sm bg-panel">
-                  {s.photos[0] ? (
-                    // eslint-disable-next-line @next/next/no-img-element -- private, already resized
-                    <img
-                      src={`/api/photos/${s.photos[0].id}/preview?size=thumb`}
-                      alt=""
-                      loading={i < 3 ? "eager" : "lazy"}
-                      className="cover size-full object-cover"
-                    />
-                  ) : (
-                    <div className="grid size-full place-items-center text-dim">No finished shot yet</div>
-                  )}
-                </div>
-                <h2 className="mt-3 text-xl leading-snug wrap-anywhere">{s.title}</h2>
-                <p className="text-dim">
-                  {s.createdBy.name}
-                  {s.takenOn && `, ${formatDate(s.takenOn)}`}
-                </p>
-                <p className="text-dim">
-                  {plural(count(s.id, "FINISHED"), "finished shot")}, {plural(count(s.id, "RAW"), "raw file")}
-                </p>
+      <h1 className="text-4xl">Gallery</h1>
+      {objects.map((o) => (
+        <section key={o.id} aria-labelledby={o.id} className="mt-12">
+          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-6">
+            <h2 id={o.id} className="text-2xl wrap-anywhere">
+              <ObjectHeading object={o} />
+            </h2>
+            {o._count.photos > 0 && (
+              <Link href={`/raw/${o.id}`} className="link inline-flex min-h-11 items-center" aria-label={`Raw files for ${fullName(o)}`}>
+                Raw files
               </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+            )}
+          </div>
+          <ul className="grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {o.photos.map((p) => (
+              <FinishedShot key={p.id} photo={p} isOwn={p.uploadedById === session.userId} />
+            ))}
+          </ul>
+        </section>
+      ))}
+      <section aria-labelledby="add" className="mt-16">
+        <h2 id="add" className="text-2xl">
+          Add to the gallery
+        </h2>
+        <p className="mb-4 mt-1 max-w-prose text-dim">
+          Images are grouped by the start of their file name, such as M8_Lagoon-Nebula_18092026.jpg.
+        </p>
+        <Uploader kind="FINISHED" />
+      </section>
     </>
   );
 }

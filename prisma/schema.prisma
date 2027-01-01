@@ -44,28 +44,45 @@ model Shoot {
   @@index([createdById])
 }
 
+/// Something in the sky, e.g. M 8 Lagoon Nebula. Groups the gallery and the raw files.
+model SkyObject {
+  id        String   @id @default(cuid())
+  /// "M8", "NGC6334+NGC6357", or an upper-cased name when it has no catalogue number. See lib/skyObjects.ts.
+  key       String   @unique
+  /// Common name; may be empty.
+  name      String
+  photos    Photo[]
+  createdAt DateTime @default(now())
+}
+
 /// An uploaded file. The bytes live in STORAGE_DIR, named after the id.
+/// Belongs to either a sky object or a shoot, never both.
 model Photo {
-  id            String    @id @default(cuid())
-  shootId       String
-  shoot         Shoot     @relation(fields: [shootId], references: [id], onDelete: Restrict)
+  id            String     @id @default(cuid())
+  objectId      String?
+  object        SkyObject? @relation(fields: [objectId], references: [id], onDelete: Restrict)
+  /// From the file name: the night a raw file was captured, or the date on a final image.
+  takenOn       DateTime?  @db.Date
+  shootId       String?
+  shoot         Shoot?     @relation(fields: [shootId], references: [id], onDelete: Restrict)
   uploadedById  String
-  uploadedBy    User      @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
+  uploadedBy    User       @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
   kind          PhotoKind
   /// Name on the uploader's computer. Only for display and downloads, never used as a path.
   originalName  String
   sizeBytes     BigInt
   /// Bytes received so far; uploads arrive in chunks.
-  receivedBytes BigInt    @default(0)
+  receivedBytes BigInt     @default(0)
   /// Null while the upload is still in progress. Only completed photos are shown.
   completedAt   DateTime?
   /// Size of the large preview, when one could be made.
   previewWidth  Int?
   previewHeight Int?
-  createdAt     DateTime  @default(now())
+  createdAt     DateTime   @default(now())
   /// While uploading: when the last chunk arrived.
-  updatedAt     DateTime  @updatedAt
+  updatedAt     DateTime   @updatedAt
 
   @@index([shootId, kind, completedAt])
+  @@index([objectId, kind, completedAt])
   @@index([uploadedById])
 }

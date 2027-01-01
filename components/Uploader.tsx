@@ -19,11 +19,14 @@ async function readJson(res: Response) {
 
 const signedOut = "You've been signed out. Sign in again, then retry.";
 
-async function upload(shootId: string, kind: Kind, file: File, onProgress: (sent: number) => void) {
+/** Where the files go. Empty: the gallery, by object according to each file name. */
+type Target = { shootId?: string; objectId?: string };
+
+async function upload(target: Target, kind: Kind, file: File, onProgress: (sent: number) => void) {
   const start = await fetch("/api/uploads", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ shootId, kind, name: file.name, size: file.size }),
+    body: JSON.stringify({ ...target, kind, name: file.name, size: file.size }),
   });
   const { id, error } = await readJson(start);
   if (!start.ok || !id) throw new UploadError(start.status === 401 ? signedOut : (error ?? "The server couldn't start the upload."));
@@ -64,7 +67,7 @@ async function upload(shootId: string, kind: Kind, file: File, onProgress: (sent
   }
 }
 
-export default function Uploader({ shootId, kind }: { shootId: string; kind: Kind }) {
+export default function Uploader({ shootId, objectId, kind }: Target & { kind: Kind }) {
   const router = useRouter();
   const [items, setItems] = useState<Item[]>([]);
   const [dragging, setDragging] = useState(false);
@@ -91,14 +94,16 @@ export default function Uploader({ shootId, kind }: { shootId: string; kind: Kin
       const { key, file } = item;
       patch(key, { status: "sending", sent: 0, error: undefined });
       try {
-        await upload(shootId, kind, file, (sent) => patch(key, { sent }));
+        await upload({ shootId, objectId }, kind, file, (sent) => patch(key, { sent }));
         patch(key, { status: "done" });
-        router.refresh();
+        // With hundreds of raw files, show them as they arrive in batches rather than one by one.
+        if (kind === "FINISHED" || queue.current.length % 20 === 0) router.refresh();
       } catch (e) {
         patch(key, { status: "failed", error: e instanceof UploadError ? e.message : "The connection dropped." });
       }
     }
     running.current = false;
+    router.refresh();
   }
 
   function add(files: FileList) {

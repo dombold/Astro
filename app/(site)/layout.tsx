@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { logout } from "@/app/actions";
+import MainNav from "@/components/MainNav";
 import { requireSession } from "@/lib/session";
 
 export default async function SiteLayout({ children }: LayoutProps<"/">) {
@@ -14,6 +15,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
           <Link href="/" className="font-display text-2xl font-semibold tracking-tight [font-stretch:118%] hover:text-torch-bright active:text-torch">
             Astro
           </Link>
+          <MainNav />
           <form action={logout} className="ml-auto flex items-center gap-4">
             <span className="text-dim">{session.name}</span>
             <button type="submit" className="link min-h-11">

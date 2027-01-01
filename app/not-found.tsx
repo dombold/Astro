@@ -6,7 +6,7 @@ export default function NotFound() {
       <h1 className="text-4xl">Page not found</h1>
       <p className="mt-3 text-dim">It may have been deleted.</p>
       <Link href="/" className="btn mt-6">
-        Back to shoots
+        Back to the gallery
       </Link>
     </main>
   );

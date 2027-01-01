@@ -5,10 +5,12 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { hashPassword, verifyPassword } from "@/lib/password";
+import { findOrCreateObject } from "@/lib/findObject";
 import { prisma } from "@/lib/prisma";
 import { allowAttempt, clearFailures, recordFailure } from "@/lib/rateLimit";
 import { requireSession, setSessionCookie } from "@/lib/session";
 import { SESSION_COOKIE } from "@/lib/sessionToken";
+import { parseObject } from "@/lib/skyObjects";
 import { removeStalledUploads } from "@/lib/stalledUploads";
 import { deleteFiles } from "@/lib/storage";
 
@@ -96,7 +98,16 @@ export async function deleteShoot(id: string): Promise<FormState> {
   });
   if (count === 0) return { error: "Only an empty shoot can be deleted, by the person who created it." };
   revalidatePath("/", "layout");
-  redirect("/");
+  redirect("/shoots");
+}
+
+/** Opens an object's raw files page, adding the object if it's new. */
+export async function openObject(_prev: FormState, form: FormData): Promise<FormState> {
+  await requireSession();
+  const text = z.string().trim().min(1).max(120).safeParse(form.get("object"));
+  const object = text.success ? parseObject(text.data) : null;
+  if (!object) return { error: "Enter a number and name, e.g. M 42 Orion Nebula." };
+  redirect(`/raw/${await findOrCreateObject(object)}`);
 }
 
 /** Deletes a photo you uploaded, finished or still uploading. */
@@ -104,7 +115,7 @@ export async function deletePhoto(id: string): Promise<FormState> {
   const session = await requireSession();
   const photo = await prisma.photo.findFirst({
     where: { id: String(id), uploadedById: session.userId },
-    select: { id: true, shootId: true },
+    select: { id: true },
   });
   if (!photo) return { error: "Only the person who uploaded this can delete it." };
   await prisma.photo.delete({ where: { id: photo.id } });

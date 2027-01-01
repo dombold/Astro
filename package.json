@@ -9,7 +9,8 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "postinstall": "prisma generate",
-    "user:set": "tsx tools/set-user.ts"
+    "user:set": "tsx tools/set-user.ts",
+    "import": "tsx --conditions=react-server tools/import-folder.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

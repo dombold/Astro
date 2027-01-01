@@ -59,7 +59,7 @@ export default function ShootForm({ shoot }: { shoot?: Values }) {
         <button type="submit" disabled={pending} className="btn btn-primary">
           {pending ? "Saving…" : shoot ? "Save changes" : "Create shoot"}
         </button>
-        <Link href={shoot ? `/shoots/${shoot.id}` : "/"} className="btn">
+        <Link href={shoot ? `/shoots/${shoot.id}` : "/shoots"} className="btn">
           Cancel
         </Link>
       </div>

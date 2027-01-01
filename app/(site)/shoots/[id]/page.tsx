@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import DeleteButton from "@/components/DeleteButton";
-import PhotoViewer from "@/components/PhotoViewer";
+import FinishedShot from "@/components/FinishedShot";
+import RawFileList from "@/components/RawFileList";
 import Uploader from "@/components/Uploader";
 import { formatBytes } from "@/lib/files";
 import { formatDate, plural } from "@/lib/format";
@@ -65,25 +66,7 @@ export default async function ShootPage({ params }: PageProps<"/shoots/[id]">) {
         {finished.length > 0 && (
           <ul className={`mb-6 grid items-start gap-6 ${finished.length > 1 ? "sm:grid-cols-2" : ""} ${finished.length > 2 ? "lg:grid-cols-3" : ""}`}>
             {finished.map((p) => (
-              <li key={p.id} className={finished.length === 1 ? "max-w-4xl" : ""}>
-                {p.previewWidth && p.previewHeight ? (
-                  <PhotoViewer id={p.id} name={p.originalName} width={p.previewWidth} height={p.previewHeight} />
-                ) : (
-                  <div className="grid aspect-[3/2] place-items-center rounded-sm bg-panel p-4 text-center text-dim">
-                    No preview for this file. You can still download it.
-                  </div>
-                )}
-                <p className="mt-2 wrap-anywhere">{p.originalName}</p>
-                <div className="flex flex-wrap items-center gap-x-4 text-dim">
-                  <span>
-                    {p.uploadedBy.name}, {formatBytes(Number(p.sizeBytes))}
-                  </span>
-                  <a href={`/api/photos/${p.id}/original`} download aria-label={`Download ${p.originalName}`} className="link inline-flex min-h-11 items-center text-bone">
-                    Download
-                  </a>
-                  {p.uploadedById === session.userId && <DeleteButton what="photo" id={p.id} name={p.originalName} />}
-                </div>
-              </li>
+              <FinishedShot key={p.id} photo={p} isOwn={p.uploadedById === session.userId} className={finished.length === 1 ? "max-w-4xl" : ""} />
             ))}
           </ul>
         )}
@@ -109,21 +92,9 @@ export default async function ShootPage({ params }: PageProps<"/shoots/[id]">) {
           )}
         </div>
         {raws.length > 0 && (
-          <ul className="mb-6 divide-y divide-line border-y border-line">
-            {raws.map((p) => (
-              <li key={p.id} className="flex flex-wrap items-center gap-x-6 py-1.5">
-                <span className="min-w-0 flex-1 basis-full wrap-anywhere sm:basis-0">{p.originalName}</span>
-                <span className="w-24 text-dim">{p.uploadedBy.name}</span>
-                <span className="w-20 text-dim tabular-nums sm:text-right">{formatBytes(Number(p.sizeBytes))}</span>
-                <span className="ml-auto flex items-center gap-4 sm:w-40">
-                  <a href={`/api/photos/${p.id}/original`} download aria-label={`Download ${p.originalName}`} className="link inline-flex min-h-11 items-center">
-                    Download
-                  </a>
-                  {p.uploadedById === session.userId && <DeleteButton what="photo" id={p.id} name={p.originalName} />}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <div className="mb-6">
+            <RawFileList files={raws} userId={session.userId} />
+          </div>
         )}
         <Uploader shootId={id} kind="RAW" />
       </section>
