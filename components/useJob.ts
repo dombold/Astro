@@ -14,7 +14,7 @@ export async function request<T>(url: string, init?: RequestInit): Promise<T> {
 
 export const errorMessage = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong.");
 
-/** Follows a background copy. `started` is true once this page has started one or seen one running. */
+/** Follows a background import. `started` is true once this page has started one or seen one running. */
 export function useJob(url: string, onFinish?: () => void) {
   const [job, setJob] = useState<Job | null>(null);
   const [started, setStarted] = useState(false);

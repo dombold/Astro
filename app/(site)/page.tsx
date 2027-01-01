@@ -30,7 +30,12 @@ export default async function GalleryPage() {
 
   return (
     <>
-      <h1 className="text-4xl">Gallery</h1>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-4xl">Gallery</h1>
+        <a href="#add" className="btn">
+          Add your images
+        </a>
+      </div>
       {objects.map((o) => (
         <section key={o.id} aria-labelledby={o.id} className="mt-12">
           <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-6">

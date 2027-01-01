@@ -9,7 +9,7 @@ import { pipeline } from "node:stream/promises";
 import { findOrCreateObject } from "@/lib/findObject";
 import { type Job, UserError, startJob } from "@/lib/jobs";
 import { prisma } from "@/lib/prisma";
-import { RCLONE_FLAGS, listRemote, rcloneEnv } from "@/lib/rclone";
+import { RCLONE_ENV, RCLONE_FLAGS, listRemote } from "@/lib/rclone";
 import { type SeestarSession, type SessionFile, findSessions, isPicture } from "@/lib/seestarSessions";
 import { type SkyObjectName, fullName, parseDate, parseObject } from "@/lib/skyObjects";
 import { deleteFiles, makePreviews, originalPath } from "@/lib/storage";
@@ -20,13 +20,13 @@ function settings() {
   const remote = process.env.SEESTAR_REMOTE;
   const rclone = process.env.RCLONE_PATH;
   if (!remote || !rclone) throw new UserError("Importing from a Seestar isn't set up on this site.");
-  return { remote, rclone, env: rcloneEnv() };
+  return { remote, rclone };
 }
 
 async function listSessions(): Promise<SeestarSession[]> {
-  const { remote, rclone, env } = settings();
+  const { remote, rclone } = settings();
   try {
-    return findSessions(await listRemote(rclone, remote, env, ["--recursive", "--files-only"]), Date.now());
+    return findSessions(await listRemote(rclone, remote, ["--recursive", "--files-only"]), Date.now());
   } catch (e) {
     console.warn("Seestar listing failed:", e instanceof Error ? e.message.slice(0, 500) : e);
     throw new UserError("Can't reach the Seestar. Check that it's switched on and connected to the home Wi-Fi.");
@@ -94,7 +94,7 @@ export async function summariseSessions(): Promise<SessionSummary[]> {
 
 /** Starts an import and returns straight away. */
 export const startImport = (key: string, userId: string): Job =>
-  startJob("import", key.split("|")[0], null, (job) => importSession(job, key, userId));
+  startJob(key.split("|")[0], (job) => importSession(job, key, userId));
 
 async function importSession(job: Job, key: string, userId: string) {
   // Listed afresh, so the browser only ever names a session and never a path.
@@ -144,8 +144,8 @@ async function importFile(file: SessionFile, details: { objectId: string; takenO
 }
 
 async function download(file: SessionFile, destination: string) {
-  const { remote, rclone, env } = settings();
-  const child = spawn(rclone, [...RCLONE_FLAGS, "cat", `${remote}/${file.path}`], { env, stdio: ["ignore", "pipe", "pipe"] });
+  const { remote, rclone } = settings();
+  const child = spawn(rclone, [...RCLONE_FLAGS, "cat", `${remote}/${file.path}`], { env: RCLONE_ENV, stdio: ["ignore", "pipe", "pipe"] });
   let stderr = "";
   child.stderr.on("data", (d: Buffer) => {
     if (stderr.length < 2000) stderr += d.toString();

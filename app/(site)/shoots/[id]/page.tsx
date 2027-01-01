@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import BackupButton from "@/components/BackupButton";
 import FinishedShot from "@/components/FinishedShot";
 import ObjectHeading from "@/components/ObjectHeading";
 import ObjectThumb from "@/components/ObjectThumb";
@@ -46,7 +45,6 @@ export default async function ObjectShootsPage({ params }: PageProps<"/shoots/[i
           <ObjectHeading object={object} />
         </h1>
       </div>
-      {dates.size > 0 && <BackupButton objectId={id} />}
       {dates.size === 0 && <p className="mt-6 text-dim">No files yet. Add some below.</p>}
       {[...dates].map(([date, files]) => {
         const label = files[0].takenOn ? formatDate(files[0].takenOn) : "No date in the file name";

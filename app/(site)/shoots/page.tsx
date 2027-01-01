@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import BackupButton from "@/components/BackupButton";
 import ObjectHeading from "@/components/ObjectHeading";
 import ObjectThumb from "@/components/ObjectThumb";
 import OpenObjectForm from "@/components/OpenObjectForm";
@@ -38,13 +37,11 @@ export default async function ShootsPage() {
   return (
     <>
       <h1 className="text-4xl">Shoots</h1>
-      <BackupButton>
-        {process.env.SEESTAR_REMOTE && (
-          <Link href="/shoots/import" className="btn btn-primary">
-            Import from Seestar
-          </Link>
-        )}
-      </BackupButton>
+      {process.env.SEESTAR_REMOTE && (
+        <Link href="/shoots/import" className="btn btn-primary mt-6">
+          Import from Seestar
+        </Link>
+      )}
       {objects.length === 0 ? (
         <p className="mt-8 text-dim">No shoots yet.</p>
       ) : (

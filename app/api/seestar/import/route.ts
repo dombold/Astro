@@ -8,7 +8,7 @@ const Body = z.object({ key: z.string().min(1).max(300) });
 /** The running import, or the last one. */
 export async function GET() {
   if (!(await getSession())) return Response.json({ error: "Unauthorized" }, { status: 401 });
-  return Response.json({ job: currentJob("import") });
+  return Response.json({ job: currentJob() });
 }
 
 /** Starts importing a session in the background. */
