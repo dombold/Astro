@@ -8,13 +8,14 @@ const LINKS = [
   { href: "/raw", label: "Raw Files" },
   { href: "/shoots", label: "Shoots" },
   { href: "/software", label: "Software" },
+  { href: "/seestar", label: "Seestar" },
 ];
 
 export default function MainNav() {
   const path = usePathname();
   return (
     <nav aria-label="Main" className="order-last w-full sm:order-none sm:w-auto">
-      <ul className="flex gap-5 sm:gap-6">
+      <ul className="flex flex-wrap gap-x-4 sm:gap-x-6">
         {LINKS.map(({ href, label }) => {
           const current = href === "/" ? path === "/" : path.startsWith(href);
           return (

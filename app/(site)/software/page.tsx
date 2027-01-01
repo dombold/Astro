@@ -17,6 +17,11 @@ const SOFTWARE = [
   },
   { name: "GraXpert", url: "https://graxpert.com/", about: "Removes background gradients and reduces noise." },
   { name: "StarNet2", url: "https://starnetastro.com/", about: "Removes the stars from an image so the nebula can be processed separately." },
+  {
+    name: "Stargazing Hub",
+    url: "https://stargazinghub.com/",
+    about: "Phone app with a sky map, light pollution map and hourly astronomy weather.",
+  },
 ];
 
 export default async function SoftwarePage() {
