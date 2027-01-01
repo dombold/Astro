@@ -35,20 +35,20 @@ export default async function SoftwarePage() {
           className="size-full border-0"
         />
       </div>
-      <section aria-labelledby="downloads" className="mt-12 max-w-4xl">
-        <h2 id="downloads" className="mb-4 text-2xl">
-          Downloads
+      <section aria-labelledby="programs" className="mt-12 max-w-4xl">
+        <h2 id="programs" className="mb-4 text-2xl">
+          Programs
         </h2>
         <ul className="divide-y divide-line border-y border-line">
           {SOFTWARE.map((s) => (
-            <li key={s.name} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4">
-              <div className="min-w-0 flex-1 basis-64">
-                <h3 className="text-xl">{s.name}</h3>
-                <p className="text-dim">{s.about}</p>
-              </div>
-              <a href={s.url} target="_blank" rel="noreferrer" className="btn" aria-label={`Download ${s.name} (opens its website in a new tab)`}>
-                Download
-              </a>
+            <li key={s.name} className="py-4">
+              <h3 className="text-xl">
+                <a href={s.url} target="_blank" rel="noreferrer" className="link inline-flex min-h-11 items-center">
+                  {s.name}
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </h3>
+              <p className="text-dim">{s.about}</p>
             </li>
           ))}
         </ul>
