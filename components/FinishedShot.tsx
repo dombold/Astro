@@ -28,8 +28,8 @@ export default function FinishedShot({ photo: p, isOwn, className }: Props) {
           No preview for this file. You can still download it.
         </div>
       )}
-      <p className="mt-2 wrap-anywhere">{p.originalName}</p>
-      <div className="flex flex-wrap items-center gap-x-4 text-dim">
+      <p className="mt-2 text-sm wrap-anywhere sm:text-base">{p.originalName}</p>
+      <div className="flex flex-wrap items-center gap-x-4 text-sm text-dim sm:text-base">
         <span>
           {p.takenOn && `${formatDate(p.takenOn)}, `}
           {p.uploadedBy.name}, {formatBytes(Number(p.sizeBytes))}

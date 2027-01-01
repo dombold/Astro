@@ -68,7 +68,7 @@ export default async function ObjectShootsPage({ params }: PageProps<"/shoots/[i
               </a>
             </div>
             {pictures.length > 0 && (
-              <ul className="mt-4 grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="mt-4 grid grid-cols-2 items-start gap-x-3 gap-y-6 sm:gap-6 lg:grid-cols-3">
                 {pictures.map((p) => (
                   <FinishedShot key={p.id} photo={p} isOwn={p.uploadedById === session.userId} />
                 ))}
