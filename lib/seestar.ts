@@ -10,7 +10,7 @@ import { promisify } from "node:util";
 import { prisma } from "@/lib/prisma";
 import { type ListedFile, type SeestarSession, type SessionFile, findSessions } from "@/lib/seestarSessions";
 import { fullName, parseDate, parseObject } from "@/lib/skyObjects";
-import { deleteFiles, originalPath } from "@/lib/storage";
+import { deleteFiles, makePreviews, originalPath } from "@/lib/storage";
 
 const run = promisify(execFile);
 
@@ -36,7 +36,7 @@ async function listSessions(): Promise<SeestarSession[]> {
       timeout: 60_000,
       maxBuffer: 64 * 1024 * 1024,
     });
-    return findSessions(JSON.parse(stdout) as ListedFile[]);
+    return findSessions(JSON.parse(stdout) as ListedFile[], Date.now());
   } catch (e) {
     console.warn("Seestar listing failed:", e instanceof Error ? e.message.slice(0, 500) : e);
     throw new SeestarError("Can't reach the Seestar. Check that it's switched on and connected to the home Wi-Fi.");
@@ -59,7 +59,7 @@ const isImported = (have: { originalName: string; sizeBytes: bigint }[]) => {
   return (f: SessionFile) => keys.has(`${f.name}|${f.size}`);
 };
 
-const importedFiles = { where: { kind: "RAW" as const, completedAt: { not: null } }, select: { originalName: true, sizeBytes: true } };
+const importedFiles = { where: { completedAt: { not: null } }, select: { originalName: true, sizeBytes: true } };
 
 export async function summariseSessions(): Promise<SessionSummary[]> {
   const sessions = await listSessions();
@@ -183,7 +183,7 @@ async function importFile(file: SessionFile, shootId: string, userId: string) {
   const { id } = await prisma.photo.create({
     data: {
       shootId,
-      kind: "RAW",
+      kind: file.kind,
       originalName: file.name,
       sizeBytes: file.size,
       takenOn: parseDate(file.name),
@@ -193,7 +193,11 @@ async function importFile(file: SessionFile, shootId: string, userId: string) {
   });
   try {
     await download(file, originalPath(id));
-    await prisma.photo.update({ where: { id }, data: { receivedBytes: file.size, completedAt: new Date() } });
+    const preview = file.kind === "FINISHED" ? await makePreviews(id) : null;
+    await prisma.photo.update({
+      where: { id },
+      data: { receivedBytes: file.size, completedAt: new Date(), previewWidth: preview?.width, previewHeight: preview?.height },
+    });
   } catch (e) {
     await prisma.photo.deleteMany({ where: { id } });
     await deleteFiles(id);

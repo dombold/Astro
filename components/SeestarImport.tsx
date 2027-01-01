@@ -104,7 +104,7 @@ export default function SeestarImport() {
         {loading && <p className="text-dim">Looking on the telescope…</p>}
         {!loading && !error && sessions?.length === 0 && (
           <p className="max-w-prose text-dim">
-            There are no FITS files on the telescope. To keep every frame, turn on saving individual frames in the Seestar app before imaging.
+            There are no photos on the telescope. To keep every frame for stacking, turn on saving individual frames in the Seestar app before imaging.
           </p>
         )}
         {sessions && sessions.length > 0 && (
