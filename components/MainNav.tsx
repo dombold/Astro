@@ -5,15 +5,16 @@ import { usePathname } from "next/navigation";
 
 const LINKS = [
   { href: "/", label: "Gallery" },
-  { href: "/raw", label: "Raw files" },
+  { href: "/raw", label: "Raw Files" },
   { href: "/shoots", label: "Shoots" },
+  { href: "/software", label: "Software" },
 ];
 
 export default function MainNav() {
   const path = usePathname();
   return (
     <nav aria-label="Main" className="order-last w-full sm:order-none sm:w-auto">
-      <ul className="flex gap-6">
+      <ul className="flex gap-5 sm:gap-6">
         {LINKS.map(({ href, label }) => {
           const current = href === "/" ? path === "/" : path.startsWith(href);
           return (

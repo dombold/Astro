@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ObjectHeading from "@/components/ObjectHeading";
+import ObjectThumb from "@/components/ObjectThumb";
 import RawFileList from "@/components/RawFileList";
 import Uploader from "@/components/Uploader";
 import { formatBytes } from "@/lib/files";
@@ -9,22 +10,26 @@ import { formatDate, formatDuration, plural } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 import { exposureSeconds } from "@/lib/skyObjects";
+import { thumbnailPhoto } from "@/lib/thumbnail";
 
-export const metadata: Metadata = { title: "Raw files" };
+export const metadata: Metadata = { title: "Raw Files" };
 
 export default async function ObjectRawFilesPage({ params }: PageProps<"/raw/[id]">) {
   const session = await requireSession();
   const { id } = await params;
-  const object = await prisma.skyObject.findUnique({
-    where: { id },
-    include: {
-      photos: {
-        where: { kind: "RAW", completedAt: { not: null } },
-        orderBy: [{ takenOn: { sort: "desc", nulls: "last" } }, { originalName: "asc" }],
-        include: { uploadedBy: { select: { name: true } } },
+  const [object, thumbnail] = await Promise.all([
+    prisma.skyObject.findUnique({
+      where: { id },
+      include: {
+        photos: {
+          where: { kind: "RAW", completedAt: { not: null } },
+          orderBy: [{ takenOn: { sort: "desc", nulls: "last" } }, { originalName: "asc" }],
+          include: { uploadedBy: { select: { name: true } } },
+        },
       },
-    },
-  });
+    }),
+    prisma.photo.findFirst({ ...thumbnailPhoto, where: { ...thumbnailPhoto.where, objectId: id } }),
+  ]);
   if (!object) notFound();
   const dates = Map.groupBy(object.photos, (p) => p.takenOn?.toISOString().slice(0, 10) ?? "undated");
 
@@ -33,9 +38,12 @@ export default async function ObjectRawFilesPage({ params }: PageProps<"/raw/[id
       <Link href="/raw" className="link inline-flex min-h-11 items-center text-dim">
         All raw files
       </Link>
-      <h1 className="mt-2 text-4xl leading-tight wrap-anywhere">
-        <ObjectHeading object={object} />
-      </h1>
+      <div className="mt-2 flex items-center gap-4 sm:gap-6">
+        {thumbnail && <ObjectThumb photoId={thumbnail.id} />}
+        <h1 className="min-w-0 text-3xl leading-tight wrap-anywhere sm:text-4xl">
+          <ObjectHeading object={object} />
+        </h1>
+      </div>
       {dates.size === 0 && <p className="mt-6 text-dim">No raw files yet. Add some below.</p>}
       {[...dates].map(([date, files]) => {
         const label = files[0].takenOn ? formatDate(files[0].takenOn) : "No date in the file name";

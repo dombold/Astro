@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import ObjectHeading from "@/components/ObjectHeading";
+import ObjectThumb from "@/components/ObjectThumb";
 import OpenObjectForm from "@/components/OpenObjectForm";
 import { formatBytes } from "@/lib/files";
 import { plural } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 import { compareObjects } from "@/lib/skyObjects";
+import { thumbnailPhoto } from "@/lib/thumbnail";
 
-export const metadata: Metadata = { title: "Raw files" };
+export const metadata: Metadata = { title: "Raw Files" };
 
 export default async function RawFilesPage() {
   await requireSession();
@@ -20,13 +22,7 @@ export default async function RawFilesPage() {
         id: true,
         key: true,
         name: true,
-        // The newest final image, for the thumbnail.
-        photos: {
-          where: { kind: "FINISHED", completedAt: { not: null }, previewWidth: { not: null } },
-          orderBy: [{ takenOn: { sort: "desc", nulls: "last" } }, { originalName: "asc" }],
-          take: 1,
-          select: { id: true },
-        },
+        photos: thumbnailPhoto,
       },
     }),
     prisma.photo.groupBy({
@@ -40,7 +36,7 @@ export default async function RawFilesPage() {
 
   return (
     <>
-      <h1 className="text-4xl">Raw files</h1>
+      <h1 className="text-4xl">Raw Files</h1>
       {objects.length === 0 ? (
         <p className="mt-8 text-dim">No raw files yet.</p>
       ) : (
@@ -52,12 +48,7 @@ export default async function RawFilesPage() {
             return (
               <li key={o.id}>
                 <Link href={`/raw/${o.id}`} className="flex items-center gap-4 py-3 hover:bg-panel active:bg-raised sm:gap-6">
-                  <div className="size-20 shrink-0 overflow-hidden rounded-sm bg-panel sm:size-24">
-                    {o.photos[0] && (
-                      // eslint-disable-next-line @next/next/no-img-element -- private, already resized
-                      <img src={`/api/photos/${o.photos[0].id}/preview?size=thumb`} alt="" loading="lazy" className="size-full object-cover" />
-                    )}
-                  </div>
+                  <ObjectThumb photoId={o.photos[0]?.id} />
                   <div className="min-w-0">
                     <h2 className="text-xl leading-snug wrap-anywhere">
                       <ObjectHeading object={o} />
