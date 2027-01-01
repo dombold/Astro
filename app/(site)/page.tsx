@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import FinishedShot from "@/components/FinishedShot";
 import ObjectHeading from "@/components/ObjectHeading";
+import Search, { Found } from "@/components/Search";
 import Uploader from "@/components/Uploader";
+import { formatDate } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
 import { compareObjects, fullName } from "@/lib/skyObjects";
@@ -36,25 +38,41 @@ export default async function GalleryPage() {
           Add your images
         </a>
       </div>
-      {objects.map((o) => (
-        <section key={o.id} aria-labelledby={o.id} className="mt-12">
-          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-6">
-            <h2 id={o.id} className="text-2xl wrap-anywhere">
-              <ObjectHeading object={o} />
-            </h2>
-            {o._count.photos > 0 && (
-              <Link href={`/shoots/${o.id}`} className="link inline-flex min-h-11 items-center" aria-label={`Shoots of ${fullName(o)}`}>
-                Shoots
-              </Link>
-            )}
-          </div>
-          <ul className="grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {o.photos.map((p) => (
-              <FinishedShot key={p.id} photo={p} isOwn={p.uploadedById === session.userId} />
-            ))}
-          </ul>
-        </section>
-      ))}
+      <Search
+        label="Search the gallery"
+        placeholder="M 8, Lagoon or September 2026"
+        noun="image"
+        entries={objects.flatMap((o) =>
+          o.photos.map((p) => ({
+            id: p.id,
+            text: [fullName(o), p.originalName, p.uploadedBy.name, p.takenOn && formatDate(p.takenOn)].join(" "),
+          })),
+        )}
+      >
+        {objects.map((o) => (
+          <Found key={o.id} ids={o.photos.map((p) => p.id)}>
+            <section aria-labelledby={o.id} className="mt-12">
+              <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-6">
+                <h2 id={o.id} className="text-2xl wrap-anywhere">
+                  <ObjectHeading object={o} />
+                </h2>
+                {o._count.photos > 0 && (
+                  <Link href={`/shoots/${o.id}`} className="link inline-flex min-h-11 items-center" aria-label={`Shoots of ${fullName(o)}`}>
+                    Shoots
+                  </Link>
+                )}
+              </div>
+              <ul className="grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {o.photos.map((p) => (
+                  <Found key={p.id} ids={[p.id]}>
+                    <FinishedShot photo={p} isOwn={p.uploadedById === session.userId} />
+                  </Found>
+                ))}
+              </ul>
+            </section>
+          </Found>
+        ))}
+      </Search>
       <section aria-labelledby="add" className="mt-16">
         <h2 id="add" className="text-2xl">
           Add to the gallery
