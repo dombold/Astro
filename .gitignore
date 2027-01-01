@@ -1,0 +1,55 @@
+# dependencies / builds
+node_modules/
+.next/
+out/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+/app/generated/prisma
+
+# secrets
+.env*
+!.env.example
+*.pem
+*.key
+
+# uploaded photos (default STORAGE_DIR) and any database dumps
+/storage
+/data
+*.sql.gz
+*.dump
+
+# Photos never belong in this repo, wherever they end up in the tree
+*.[jJ][pP][gG]
+*.[jJ][pP][eE][gG]
+*.[pP][nN][gG]
+*.[wW][eE][bB][pP]
+*.[aA][vV][iI][fF]
+*.[hH][eE][iI][cC]
+*.[tT][iI][fF]
+*.[tT][iI][fF][fF]
+*.[fF][iI][tT]
+*.[fF][iI][tT][sS]
+*.[fF][tT][sS]
+*.[xX][iI][sS][fF]
+*.[sS][eE][rR]
+*.[aA][vV][iI]
+*.[cC][rR]2
+*.[cC][rR]3
+*.[nN][eE][fF]
+*.[aA][rR][wW]
+*.[dD][nN][gG]
+*.[rR][aA][fF]
+*.[oO][rR][fF]
+*.[rR][wW]2
+*.[pP][eE][fF]
+*.[zZ][iI][pP]
+
+# local-only config
+/.claude
+CLAUDE.md
+CLAUDE.local.md
+.DS_Store
+*:Zone.Identifier
+*.log

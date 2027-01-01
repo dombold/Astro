@@ -1,0 +1,30 @@
+# Astro
+
+A small private site for sharing astrophotography: finished shots to look at, and the raw files behind them to download. Everything needs a sign-in, and there is no sign-up.
+
+Next.js 16, Prisma 7, PostgreSQL, Tailwind CSS 4.
+
+- A **shoot** is one target or night. Any signed-in user can add files to any shoot.
+- Only the person who uploaded a file can delete it, and only a shoot's creator can edit it, or delete it once it's empty.
+- Files upload in 8 MB chunks, so large files survive a brief dropped connection. The limit is 20 GB per file.
+- Originals are stored and downloaded unchanged. The previews shown on the site carry no metadata.
+
+## Run it locally
+
+```bash
+cp .env.example .env    # then fill it in
+npm install
+npx prisma migrate dev
+npm run user:set -- "Name"
+npm run dev             # http://localhost:3003
+```
+
+`npm run user:set -- "Name"` adds a user, or changes the password of an existing one and signs them out everywhere. It asks for the password.
+
+## What stays out of git
+
+Photos live in `STORAGE_DIR`, never in the repository. `.gitignore` also blocks image, raw and FITS file types anywhere in the tree, along with `.env` and database dumps. Users and passwords exist only in the database.
+
+## Server
+
+`sudo bash deploy/setup-server.sh` does the one-time setup: folders, database, `.env`, nginx and the certificate. Photos go in `/srv/astro-storage`. **Back up that folder as well as the database**; neither is any use without the other.

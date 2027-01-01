@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PhotoKind {
+  /// A processed, ready-to-look-at picture.
+  FINISHED
+  /// Straight from the camera: camera raws, FITS subs, stacks, calibration frames.
+  RAW
+}
+
+/// Created with `npm run user:set` only; there is no sign-up.
+model User {
+  id             String  @id @default(cuid())
+  name           String  @unique
+  /// Lower-cased name, so signing in isn't case-sensitive.
+  login          String  @unique
+  passwordHash   String
+  /// Bumped when the password changes; signs out every existing session.
+  sessionVersion Int     @default(0)
+  shoots         Shoot[]
+  photos         Photo[]
+}
+
+/// One target (or night): its finished shots and the raw files behind them.
+model Shoot {
+  id          String    @id @default(cuid())
+  title       String
+  /// The night it was taken. Date only.
+  takenOn     DateTime? @db.Date
+  equipment   String?
+  notes       String?
+  createdById String
+  createdBy   User      @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  photos      Photo[]
+
+  @@index([createdById])
+}
+
+/// An uploaded file. The bytes live in STORAGE_DIR, named after the id.
+model Photo {
+  id            String    @id @default(cuid())
+  shootId       String
+  shoot         Shoot     @relation(fields: [shootId], references: [id], onDelete: Restrict)
+  uploadedById  String
+  uploadedBy    User      @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
+  kind          PhotoKind
+  /// Name on the uploader's computer. Only for display and downloads, never used as a path.
+  originalName  String
+  sizeBytes     BigInt
+  /// Bytes received so far; uploads arrive in chunks.
+  receivedBytes BigInt    @default(0)
+  /// Null while the upload is still in progress. Only completed photos are shown.
+  completedAt   DateTime?
+  /// Size of the large preview, when one could be made.
+  previewWidth  Int?
+  previewHeight Int?
+  createdAt     DateTime  @default(now())
+  /// While uploading: when the last chunk arrived.
+  updatedAt     DateTime  @updatedAt
+
+  @@index([shootId, kind, completedAt])
+  @@index([uploadedById])
+}
