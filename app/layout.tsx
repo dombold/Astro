@@ -6,7 +6,7 @@ const heading = Archivo({ variable: "--font-heading", subsets: ["latin"], axes: 
 const body = Source_Sans_3({ variable: "--font-body", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { default: "Astro", template: "%s · Astro" },
+  title: { default: "AstroPhoto’s", template: "%s · AstroPhoto’s" },
   description: "Private astrophotography sharing.",
   robots: { index: false, follow: false },
 };

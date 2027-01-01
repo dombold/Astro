@@ -13,7 +13,7 @@ const LINKS = [
 export default function MainNav() {
   const path = usePathname();
   return (
-    <nav aria-label="Main" className="order-last w-full sm:order-none sm:w-auto">
+    <nav aria-label="Main" className="order-last w-full md:order-none md:w-auto">
       <ul className="flex flex-wrap gap-x-4 sm:gap-x-6">
         {LINKS.map(({ href, label }) => {
           const current = href === "/" ? path === "/" : path.startsWith(href);

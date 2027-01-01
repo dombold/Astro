@@ -11,12 +11,12 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
         Skip to content
       </a>
       <header className="border-b border-line">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
-          <Link href="/" className="font-display text-2xl font-semibold tracking-tight [font-stretch:118%] hover:text-torch-bright active:text-torch">
-            Astro
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:gap-x-6 sm:px-6">
+          <Link href="/" className="font-display text-xl font-semibold min-[360px]:text-2xl tracking-tight [font-stretch:118%] hover:text-torch-bright active:text-torch">
+            AstroPhoto&rsquo;s
           </Link>
           <MainNav />
-          <form action={logout} className="ml-auto flex items-center gap-4">
+          <form action={logout} className="ml-auto flex items-center gap-3 sm:gap-4">
             <span className="text-dim">{session.name}</span>
             <button type="submit" className="link min-h-11">
               Sign out
