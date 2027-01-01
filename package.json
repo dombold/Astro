@@ -39,6 +39,7 @@
   },
   "overrides": {
     "effect": "3.22.5",
+    "mysql2": "3.27.0",
     "sharp": "$sharp"
   }
 }
