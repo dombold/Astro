@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import Clock from "@/components/Clock";
 import { requireSession } from "@/lib/session";
@@ -84,7 +85,15 @@ export default async function SeestarPage() {
           </li>
           <li>Choose a target. The telescope finds it by itself.</li>
           <li>Start imaging and watch the picture build up.</li>
-          <li>When you finish, stop imaging, tell the owner so they can bring the telescope in, and set your phone&rsquo;s clock back.</li>
+          <li>When you finish, stop imaging but leave the telescope switched on.</li>
+          <li>
+            On this site, open{" "}
+            <Link href="/shoots/import" className="link">
+              Import from Seestar
+            </Link>{" "}
+            and import your session. Wait until it says the files are imported.
+          </li>
+          <li>Tell the owner they can bring the telescope in, and set your phone&rsquo;s clock back.</li>
         </ol>
       </section>
 
@@ -135,6 +144,13 @@ export default async function SeestarPage() {
           Please remember
         </h2>
         <ul className="mt-4 list-disc space-y-3 pl-6 marker:text-torch-bright">
+          <li>
+            Import from the Seestar before it&rsquo;s switched off. That saves your images on the server, so you can download them from{" "}
+            <Link href="/shoots" className="link">
+              Shoots
+            </Link>{" "}
+            at any time, wherever you are.
+          </li>
           <li>Never point the telescope at or near the Sun, and finish before sunrise. Sunlight can destroy the camera.</li>
           <li>Stop if the app shows cloud or the picture disappears, and tell the owner. It could be rain.</li>
           <li>The owner can see when you&rsquo;re connected and can take back control at any time.</li>
