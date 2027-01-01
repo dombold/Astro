@@ -20,7 +20,7 @@ export default function RawFileList({ files, userId }: { files: RawFile[]; userI
             >
               Download
             </a>
-            {p.uploadedById === userId && <DeleteButton what="photo" id={p.id} name={p.originalName} />}
+            {p.uploadedById === userId && <DeleteButton id={p.id} name={p.originalName} />}
           </span>
         </li>
       ))}

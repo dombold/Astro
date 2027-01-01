@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { deletePhoto, deleteShoot } from "@/app/actions";
+import { deletePhoto } from "@/app/actions";
 
-type Props = { what: "photo" | "shoot"; id: string; name: string };
+type Props = { id: string; name: string };
 
-export default function DeleteButton({ what, id, name }: Props) {
+export default function DeleteButton({ id, name }: Props) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string>();
   return (
@@ -18,12 +18,12 @@ export default function DeleteButton({ what, id, name }: Props) {
         onClick={() => {
           if (!confirm(`Delete "${name}"? This can't be undone.`)) return;
           start(async () => {
-            const result = await (what === "photo" ? deletePhoto(id) : deleteShoot(id));
+            const result = await deletePhoto(id);
             setError(result?.error);
           });
         }}
       >
-        {pending ? "Deleting…" : what === "shoot" ? "Delete shoot" : "Delete"}
+        {pending ? "Deleting…" : "Delete"}
       </button>
       {error && (
         <span role="alert" className="text-torch-bright">

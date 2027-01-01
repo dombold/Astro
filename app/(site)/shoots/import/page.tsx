@@ -12,7 +12,7 @@ export default async function ImportPage() {
     <>
       <h1 className="text-4xl">Import from Seestar</h1>
       <p className="mt-3 max-w-prose text-dim">
-        Copies a session&rsquo;s photos and FITS files from the telescope into a new shoot. Nothing on the telescope is changed or deleted.
+        Copies a session&rsquo;s photos and FITS files from the telescope into Shoots. Nothing on the telescope is changed or deleted.
       </p>
       <SeestarImport />
     </>

@@ -1,4 +1,5 @@
-import { SeestarError, summariseSessions } from "@/lib/seestar";
+import { UserError } from "@/lib/jobs";
+import { summariseSessions } from "@/lib/seestar";
 import { getSession } from "@/lib/session";
 
 /** The imaging sessions on the telescope. */
@@ -7,7 +8,7 @@ export async function GET() {
   try {
     return Response.json({ sessions: await summariseSessions() });
   } catch (e) {
-    if (e instanceof SeestarError) return Response.json({ error: e.message }, { status: 503 });
+    if (e instanceof UserError) return Response.json({ error: e.message }, { status: 503 });
     throw e;
   }
 }

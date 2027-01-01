@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { SeestarError, currentJob, startImport } from "@/lib/seestar";
+import { UserError, currentJob } from "@/lib/jobs";
+import { startImport } from "@/lib/seestar";
 import { getSession } from "@/lib/session";
 
 const Body = z.object({ key: z.string().min(1).max(300) });
@@ -7,7 +8,7 @@ const Body = z.object({ key: z.string().min(1).max(300) });
 /** The running import, or the last one. */
 export async function GET() {
   if (!(await getSession())) return Response.json({ error: "Unauthorized" }, { status: 401 });
-  return Response.json({ job: currentJob() });
+  return Response.json({ job: currentJob("import") });
 }
 
 /** Starts importing a session in the background. */
@@ -19,7 +20,7 @@ export async function POST(req: Request) {
   try {
     return Response.json({ job: startImport(parsed.data.key, session.userId) }, { status: 202 });
   } catch (e) {
-    if (e instanceof SeestarError) return Response.json({ error: e.message }, { status: 409 });
+    if (e instanceof UserError) return Response.json({ error: e.message }, { status: 409 });
     throw e;
   }
 }

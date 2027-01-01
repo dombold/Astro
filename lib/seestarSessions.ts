@@ -1,18 +1,15 @@
 // Sorts the files on a Seestar into imaging sessions. Pure.
 // The telescope keeps "MyWorks/M 8/" (stacked images), "MyWorks/M 8_sub/" (single frames) and
 // "MyWorks/Scenery_photo/" (ordinary photos, e.g. "2027-01-01-203353-Scenery.jpg").
-// JPGs become finished shots, apart from thumbnails ("..._thn.jpg") and the previews of single frames.
+// Thumbnails ("..._thn.jpg") and the JPG previews of single frames are left out.
 // A folder gathers every night spent on a target, so sessions are split where there's a long gap.
 
-import type { Kind } from "@/lib/files";
+import type { ListedFile } from "@/lib/rclone";
 
-/** One line of `rclone lsjson`. */
-export type ListedFile = { Path: string; Name: string; Size: number; ModTime: string };
-
-export type SessionFile = { path: string; name: string; size: number; kind: Kind };
+export type SessionFile = { path: string; name: string; size: number };
 
 export type SeestarSession = {
-  /** Stable while files are added, so a later import finds the same shoot. */
+  /** Stable while files are added. */
   key: string;
   target: string;
   /** The date it began, e.g. "2026-09-08", in the telescope's own time. */
@@ -26,12 +23,14 @@ const FITS_BLOCK = 2880;
 /** A JPG's size doesn't show whether it's complete, so one saved this recently has to wait. */
 const SETTLE_MS = 20 * 1000;
 
-/** What the file should be imported as, or null to leave it out. */
-function kindOf(file: ListedFile, folder: string, now: number): Kind | null {
-  if (file.Size <= 0) return null;
-  if (/\.fits?$/i.test(file.Name)) return file.Size % FITS_BLOCK === 0 ? "RAW" : null;
-  if (!/\.jpe?g$/i.test(file.Name) || /_thn\.jpe?g$/i.test(file.Name) || /_sub$/i.test(folder)) return null;
-  return Math.abs(now - Date.parse(file.ModTime)) < SETTLE_MS ? null : "FINISHED";
+export const isPicture = (name: string) => /\.jpe?g$/i.test(name);
+
+/** Whether to import the file: one worth having, and completely written. */
+function isReady(file: ListedFile, folder: string, now: number): boolean {
+  if (file.Size <= 0) return false;
+  if (/\.fits?$/i.test(file.Name)) return file.Size % FITS_BLOCK === 0;
+  if (!isPicture(file.Name) || /_thn\.jpe?g$/i.test(file.Name) || /_sub$/i.test(folder)) return false;
+  return Math.abs(now - Date.parse(file.ModTime)) >= SETTLE_MS;
 }
 
 /** When a frame was taken, as the telescope's clock showed it (held as if it were UTC). */
@@ -48,13 +47,12 @@ export function findSessions(listing: ListedFile[], now: number): SeestarSession
     const slash = f.Path.indexOf("/");
     if (slash < 1) continue;
     const folder = f.Path.slice(0, slash);
-    const kind = kindOf(f, folder, now);
-    if (!kind) continue;
+    if (!isReady(f, folder, now)) continue;
     const at = capturedAt(f);
     if (Number.isNaN(at)) continue;
     const target = folder.replace(/_(sub|photo)$/i, "").replace(/_/g, " ").trim();
     const files = byTarget.get(target) ?? [];
-    files.push({ at, file: { path: f.Path, name: f.Name, size: f.Size, kind } });
+    files.push({ at, file: { path: f.Path, name: f.Name, size: f.Size } });
     byTarget.set(target, files);
   }
 

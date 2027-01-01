@@ -27,7 +27,7 @@ model User {
   photos         Photo[]
 }
 
-/// One target (or night): its finished shots and the raw files behind them.
+/// No longer used: shoots are now the raw files of a SkyObject, by date. Kept because dropping it would need a destructive migration.
 model Shoot {
   id          String    @id @default(cuid())
   title       String

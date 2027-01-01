@@ -84,8 +84,9 @@ export function parseDate(text: string): Date | null {
   return null;
 }
 
-/** Exposure from a name like "Light_M 8_30.0s_LP_20260908-193213.fit", in seconds. */
+/** Exposure from a name like "Light_M 8_30.0s_LP_20260908-193213.fit", in seconds. Null for stacks, which add up frames. */
 export function exposureSeconds(fileName: string): number | null {
+  if (/^stacked_/i.test(fileName)) return null;
   const m = /_(\d+(?:\.\d+)?)s_/i.exec(fileName);
   return m ? Number(m[1]) : null;
 }

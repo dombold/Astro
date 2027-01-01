@@ -35,7 +35,11 @@ Images in `Final Images/` go to the gallery. Files in any other folder are raw f
 
 ## Import from a Seestar
 
-Shoots has an **Import from Seestar** page if `SEESTAR_REMOTE` and `RCLONE_PATH` are set in `.env` (see `.env.example`). It reads the telescope's shared folder over the local network with [rclone](https://rclone.org/), and makes one shoot per session. It never writes to the telescope. Importing a session again adds only the files that are missing.
+Shoots has an **Import from Seestar** button if `SEESTAR_REMOTE` and `RCLONE_PATH` are set in `.env` (see `.env.example`). It reads the telescope's shared folder over the local network with [rclone](https://rclone.org/), and adds the files to the matching object, by date. It never writes to the telescope. Importing a session again adds only the files that are missing.
+
+## Back up to a NAS
+
+Run `./deploy/setup-nas.sh` on the server once, then use **Backup to NAS** on Shoots (everything) or on one object. Files go in `M8 - Lagoon Nebula/2026-09-08/`. A folder that already exists for the object is used whatever its exact name, and files it has are skipped. Nothing on the NAS is ever replaced or deleted.
 
 ## What stays out of git
 

@@ -38,8 +38,8 @@ export default async function GalleryPage() {
               <ObjectHeading object={o} />
             </h2>
             {o._count.photos > 0 && (
-              <Link href={`/raw/${o.id}`} className="link inline-flex min-h-11 items-center" aria-label={`Raw files for ${fullName(o)}`}>
-                Raw files
+              <Link href={`/shoots/${o.id}`} className="link inline-flex min-h-11 items-center" aria-label={`Shoots of ${fullName(o)}`}>
+                Shoots
               </Link>
             )}
           </div>

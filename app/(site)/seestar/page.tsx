@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import Clock from "@/components/Clock";
 import { requireSession } from "@/lib/session";
-import { cityOf, timeIn, zonedTime } from "@/lib/timeZones";
+import { sunTimes } from "@/lib/sun";
+import { cityOf, dateIn, timeIn, zonedTime } from "@/lib/timeZones";
 
 export const metadata: Metadata = { title: "Seestar" };
 
@@ -17,6 +20,12 @@ const DARK_HOURS = [
 
 const now = () => new Date();
 
+/** At the telescope, on the date it is there. */
+function sunToday(zone: string, at: Date) {
+  const [latitude, longitude] = [process.env.TELESCOPE_LATITUDE, process.env.TELESCOPE_LONGITUDE].map((v) => parseFloat(v ?? ""));
+  return Number.isNaN(latitude) || Number.isNaN(longitude) ? null : sunTimes(dateIn(zone, at), latitude, longitude);
+}
+
 export default async function SeestarPage() {
   await requireSession();
   // Kept in .env, not in the code: the repository is public.
@@ -24,19 +33,29 @@ export default async function SeestarPage() {
   const operator = process.env.OPERATOR_TIME_ZONE;
   const today = now();
   const year = today.getUTCFullYear();
+  const sun = telescope && sunToday(telescope, today);
+  const facts: [string, ReactNode][] = telescope
+    ? [[`Time in ${cityOf(telescope)}`, <Clock key="clock" zone={telescope} initial={timeIn(telescope, today)} />]]
+    : [];
+  if (telescope && sun) facts.push(["Sunrise", timeIn(telescope, sun.sunrise)], ["Sunset", timeIn(telescope, sun.sunset)]);
 
   return (
     <div className="max-w-3xl">
+      {telescope && (
+        <dl className="mb-10 grid grid-cols-3 gap-4 border-b border-line pb-6 tabular-nums">
+          {facts.map(([label, value]) => (
+            <div key={label}>
+              <dt className="text-dim">{label}</dt>
+              <dd className="text-xl sm:text-2xl">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
       <h1 className="text-4xl">Use the Seestar remotely</h1>
       <p className="mt-4 text-dim">
         You can point the telescope and take photos from anywhere with the Seestar app. Someone still has to put it outside and switch it
         on, so agree a time first.
       </p>
-      {telescope && (
-        <p className="mt-4">
-          It&rsquo;s {timeIn(telescope, today)} at the telescope in {cityOf(telescope)}.
-        </p>
-      )}
 
       <section aria-labelledby="first" className="mt-12">
         <h2 id="first" className="text-2xl">
@@ -141,8 +160,10 @@ export default async function SeestarPage() {
           </div>
           <div>
             <dt className="font-medium">You want the raw files</dt>
-            <dd className="text-dim">While the telescope is still switched on, go to Shoots on this site and choose Import from Seestar. Then download them from the
-              new shoot.</dd>
+            <dd className="text-dim">
+              While the telescope is still switched on, go to Shoots on this site and choose Import from Seestar. Then open the shoot and
+              download the ZIP.
+            </dd>
           </div>
         </dl>
       </section>

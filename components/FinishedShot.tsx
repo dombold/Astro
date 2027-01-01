@@ -42,7 +42,7 @@ export default function FinishedShot({ photo: p, isOwn, className }: Props) {
         >
           Download
         </a>
-        {isOwn && <DeleteButton what="photo" id={p.id} name={p.originalName} />}
+        {isOwn && <DeleteButton id={p.id} name={p.originalName} />}
       </div>
     </li>
   );

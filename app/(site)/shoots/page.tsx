@@ -1,84 +1,82 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { formatDate, plural } from "@/lib/format";
+import BackupButton from "@/components/BackupButton";
+import ObjectHeading from "@/components/ObjectHeading";
+import ObjectThumb from "@/components/ObjectThumb";
+import OpenObjectForm from "@/components/OpenObjectForm";
+import { formatBytes } from "@/lib/files";
+import { plural } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/session";
+import { compareObjects } from "@/lib/skyObjects";
+import { thumbnailPhoto } from "@/lib/thumbnail";
 
 export const metadata: Metadata = { title: "Shoots" };
 
 export default async function ShootsPage() {
   await requireSession();
-  const [shoots, counts] = await Promise.all([
-    prisma.shoot.findMany({
-      orderBy: [{ takenOn: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }],
+  const raw = { kind: "RAW" as const, completedAt: { not: null } };
+  const [objects, nights] = await Promise.all([
+    prisma.skyObject.findMany({
+      where: { photos: { some: raw } },
       select: {
         id: true,
-        title: true,
-        takenOn: true,
-        createdBy: { select: { name: true } },
-        photos: {
-          where: { kind: "FINISHED", completedAt: { not: null }, previewWidth: { not: null } },
-          orderBy: { completedAt: "desc" },
-          take: 1,
-          select: { id: true },
-        },
+        key: true,
+        name: true,
+        photos: thumbnailPhoto,
       },
     }),
-    prisma.photo.groupBy({ by: ["shootId", "kind"], where: { completedAt: { not: null } }, _count: true }),
+    prisma.photo.groupBy({
+      by: ["objectId", "takenOn"],
+      where: { ...raw, objectId: { not: null } },
+      _count: true,
+      _sum: { sizeBytes: true },
+    }),
   ]);
-  const count = (shootId: string, kind: "FINISHED" | "RAW") =>
-    counts.find((c) => c.shootId === shootId && c.kind === kind)?._count ?? 0;
+  objects.sort(compareObjects);
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-4xl">Shoots</h1>
-        <div className="flex flex-wrap gap-3">
-          {process.env.SEESTAR_REMOTE && (
-            <Link href="/shoots/import" className="btn">
-              Import from Seestar
-            </Link>
-          )}
-          <Link href="/shoots/new" className="btn btn-primary">
-            New shoot
+      <h1 className="text-4xl">Shoots</h1>
+      <BackupButton>
+        {process.env.SEESTAR_REMOTE && (
+          <Link href="/shoots/import" className="btn btn-primary">
+            Import from Seestar
           </Link>
-        </div>
-      </div>
-      {shoots.length === 0 ? (
-        <p className="mt-8 max-w-prose text-dim">
-          Nothing here yet. Create a shoot for a target or a night out, then add your finished shots and raw files to it.
-        </p>
+        )}
+      </BackupButton>
+      {objects.length === 0 ? (
+        <p className="mt-8 text-dim">No shoots yet.</p>
       ) : (
-        <ul className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-          {shoots.map((s, i) => (
-            <li key={s.id}>
-              <Link href={`/shoots/${s.id}`} className="block rounded-sm active:opacity-80">
-                <div className="cover-frame aspect-[3/2] overflow-hidden rounded-sm bg-panel">
-                  {s.photos[0] ? (
-                    // eslint-disable-next-line @next/next/no-img-element -- private, already resized
-                    <img
-                      src={`/api/photos/${s.photos[0].id}/preview?size=thumb`}
-                      alt=""
-                      loading={i < 3 ? "eager" : "lazy"}
-                      className="cover size-full object-cover"
-                    />
-                  ) : (
-                    <div className="grid size-full place-items-center text-dim">No finished shot yet</div>
-                  )}
-                </div>
-                <h2 className="mt-3 text-xl leading-snug wrap-anywhere">{s.title}</h2>
-                <p className="text-dim">
-                  {s.createdBy.name}
-                  {s.takenOn && `, ${formatDate(s.takenOn)}`}
-                </p>
-                <p className="text-dim">
-                  {plural(count(s.id, "FINISHED"), "finished shot")}, {plural(count(s.id, "RAW"), "raw file")}
-                </p>
-              </Link>
-            </li>
-          ))}
+        <ul className="mt-8 divide-y divide-line border-y border-line">
+          {objects.map((o) => {
+            const own = nights.filter((n) => n.objectId === o.id);
+            const files = own.reduce((sum, n) => sum + n._count, 0);
+            const bytes = own.reduce((sum, n) => sum + Number(n._sum.sizeBytes ?? 0), 0);
+            return (
+              <li key={o.id}>
+                <Link href={`/shoots/${o.id}`} className="flex items-center gap-4 py-3 hover:bg-panel active:bg-raised sm:gap-6">
+                  <ObjectThumb photoId={o.photos[0]?.id} />
+                  <div className="min-w-0">
+                    <h2 className="text-xl leading-snug wrap-anywhere">
+                      <ObjectHeading object={o} />
+                    </h2>
+                    <p className="text-dim">
+                      {plural(own.length, "date")}, {plural(files, "file")}, {formatBytes(bytes)}
+                    </p>
+                  </div>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       )}
+      <section aria-labelledby="add" className="mt-16">
+        <h2 id="add" className="mb-4 text-2xl">
+          Add raw files
+        </h2>
+        <OpenObjectForm />
+      </section>
     </>
   );
 }

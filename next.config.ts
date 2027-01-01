@@ -10,6 +10,10 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // Shoots used to be called Raw Files.
+  async redirects() {
+    return [{ source: "/raw/:path*", destination: "/shoots/:path*", permanent: false }];
+  },
   async headers() {
     return [
       {

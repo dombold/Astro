@@ -20,7 +20,7 @@ async function readJson(res: Response) {
 const signedOut = "You've been signed out. Sign in again, then retry.";
 
 /** Where the files go. Empty: the gallery, by object according to each file name. */
-type Target = { shootId?: string; objectId?: string };
+type Target = { objectId?: string };
 
 async function upload(target: Target, kind: Kind, file: File, onProgress: (sent: number) => void) {
   const start = await fetch("/api/uploads", {
@@ -67,7 +67,7 @@ async function upload(target: Target, kind: Kind, file: File, onProgress: (sent:
   }
 }
 
-export default function Uploader({ shootId, objectId, kind }: Target & { kind: Kind }) {
+export default function Uploader({ objectId, kind }: Target & { kind: Kind }) {
   const router = useRouter();
   const [items, setItems] = useState<Item[]>([]);
   const [dragging, setDragging] = useState(false);
@@ -94,7 +94,7 @@ export default function Uploader({ shootId, objectId, kind }: Target & { kind: K
       const { key, file } = item;
       patch(key, { status: "sending", sent: 0, error: undefined });
       try {
-        await upload({ shootId, objectId }, kind, file, (sent) => patch(key, { sent }));
+        await upload({ objectId }, kind, file, (sent) => patch(key, { sent }));
         patch(key, { status: "done" });
         // With hundreds of raw files, show them as they arrive in batches rather than one by one.
         if (kind === "FINISHED" || queue.current.length % 20 === 0) router.refresh();
